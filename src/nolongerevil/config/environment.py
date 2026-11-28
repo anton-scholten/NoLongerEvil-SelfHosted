@@ -3,7 +3,7 @@
 from pathlib import Path
 from urllib.parse import urlparse, urlunparse
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -142,6 +142,10 @@ class Settings(BaseSettings):
         default=1883,
         description="MQTT broker port",
     )
+    mqtt_tls: bool = Field(
+        default=False,
+        description="Connect to the MQTT broker over TLS (mqtts)",
+    )
     mqtt_user: str | None = Field(
         default=None,
         description="MQTT username",
@@ -159,12 +163,45 @@ class Settings(BaseSettings):
         description="Home Assistant MQTT discovery prefix",
     )
 
+    # Read a secret from a file instead (Docker secrets): <NAME>_FILE=/run/secrets/...
+    mqtt_user_file: str | None = Field(
+        default=None,
+        description="File containing the MQTT username",
+    )
+    mqtt_password_file: str | None = Field(
+        default=None,
+        description="File containing the MQTT password",
+    )
+    control_password_file: str | None = Field(
+        default=None,
+        description="File containing the control panel password",
+    )
+
+    @model_validator(mode="after")
+    def _read_secret_files(self) -> "Settings":
+        """Fill secrets from their *_FILE paths, the way Docker secrets are passed."""
+        for name in ("mqtt_user", "mqtt_password", "control_password"):
+            path = getattr(self, f"{name}_file")
+            if not path:
+                continue
+            if getattr(self, name):
+                raise ValueError(
+                    f"{name.upper()} and {name.upper()}_FILE are both set; use only one"
+                )
+            try:
+                value = Path(path).read_text(encoding="utf-8")
+            except OSError as e:
+                raise ValueError(f"Cannot read {name.upper()}_FILE {path}: {e}") from e
+            setattr(self, name, value.rstrip("\r\n"))
+        return self
+
     @property
     def mqtt_broker_url(self) -> str | None:
         """Get MQTT broker URL from host/port."""
         if not self.mqtt_host:
             return None
-        return f"mqtt://{self.mqtt_host}:{self.mqtt_port}"
+        scheme = "mqtts" if self.mqtt_tls else "mqtt"
+        return f"{scheme}://{self.mqtt_host}:{self.mqtt_port}"
 
     @property
     def api_origin_with_port(self) -> str:

@@ -220,15 +220,16 @@ class TestSQLModelService:
         service.get_object = AsyncMock(
             side_effect=[
                 DeviceObject(
-                    serial, f"device.{serial}", 1, 1,
-                    {"postal_code": "39440", "country": "US"}, now
+                    serial, f"device.{serial}", 1, 1, {"postal_code": "39440", "country": "US"}, now
                 ),
                 user_state,
             ]
         )
         service.get_cached_weather = AsyncMock(
             return_value=WeatherData(
-                "39440", "US", now,
+                "39440",
+                "US",
+                now,
                 {"39440,US": {"current": {"temp_c": 36.1}, "location": {"city": "Test"}}},
             )
         )
@@ -260,13 +261,14 @@ class TestSQLModelService:
         service.get_object = AsyncMock(
             side_effect=[
                 DeviceObject(
-                    serial, f"device.{serial}", 1, 1,
-                    {"postal_code": "A1B 2C3", "country": "CA"}, now
+                    serial,
+                    f"device.{serial}",
+                    1,
+                    1,
+                    {"postal_code": "A1B 2C3", "country": "CA"},
+                    now,
                 ),
-                DeviceObject(
-                    serial, f"user.{user_id}", 1, 1,
-                    {"weather": existing_weather}, now
-                ),
+                DeviceObject(serial, f"user.{user_id}", 1, 1, {"weather": existing_weather}, now),
             ]
         )
         service.get_cached_weather = AsyncMock(

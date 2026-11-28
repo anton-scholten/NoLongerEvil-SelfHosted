@@ -37,6 +37,7 @@ def make_state_service() -> MagicMock:
     state_service = MagicMock()
     state_service.get_all_serials.return_value = [SERIAL]
     state_service.get_object.return_value = None
+    state_service.get_object_by_prefix.return_value = None
     return state_service
 
 
@@ -177,8 +178,18 @@ class TestMessageRouting:
         integration._handle_raw_command.assert_awaited_once()
         integration._handle_ha_command.assert_not_awaited()
 
-    async def test_ha_topic_ignored_when_ha_discovery_disabled(self) -> None:
+    async def test_ha_topic_handled_when_only_raw_enabled(self) -> None:
         integration = self.integration(homeAssistantDiscovery=False)
+
+        await integration._handle_message(
+            AsyncMock(), self.message(f"nolongerevil/{SERIAL}/ha/target_temperature/set")
+        )
+
+        integration._handle_ha_command.assert_awaited_once()
+        integration._handle_raw_command.assert_not_awaited()
+
+    async def test_ha_topic_ignored_when_ha_and_raw_disabled(self) -> None:
+        integration = self.integration(homeAssistantDiscovery=False, publishRaw=False)
 
         await integration._handle_message(
             AsyncMock(), self.message(f"nolongerevil/{SERIAL}/ha/target_temperature/set")

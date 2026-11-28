@@ -58,6 +58,7 @@ class DeviceOwner:
     serial: str
     user_id: str
     created_at: datetime
+    open_mode: bool = False  # Assigned automatically in open mode, not paired
 
 
 @dataclass
@@ -166,5 +167,5 @@ class TemperatureSafetyBounds:
     min_cool: float = 9.0
     max_cool: float = 32.0
     # Generic min/max used by temperature_safety module
-    min_celsius: float = 4.444  # 40F default
+    min_celsius: float = 7.222  # 45F default
     max_celsius: float = 35.0  # 95F default

@@ -11,7 +11,12 @@ from nolongerevil.models.control_auth import (  # noqa: F401
 from nolongerevil.models.device import DeviceObjectModel, LogModel, SessionModel  # noqa: F401
 from nolongerevil.models.integration import IntegrationConfigModel, WeatherDataModel  # noqa: F401
 from nolongerevil.models.sharing import DeviceShareInviteModel, DeviceShareModel  # noqa: F401
-from nolongerevil.models.user import DeviceOwnerModel, EntryKeyModel, UserInfoModel  # noqa: F401
+from nolongerevil.models.user import (  # noqa: F401
+    DeviceOwnerModel,
+    EntryKeyModel,
+    OpenModeOwnerModel,
+    UserInfoModel,
+)
 
 __all__ = [
     "SQLModel",
@@ -23,6 +28,7 @@ __all__ = [
     "UserInfoModel",
     "EntryKeyModel",
     "DeviceOwnerModel",
+    "OpenModeOwnerModel",
     # Auth models
     "APIKeyModel",
     "ControlCredentialModel",
